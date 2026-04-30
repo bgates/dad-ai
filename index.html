@@ -1,0 +1,660 @@
+<html>
+  <head>
+    
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --sage:#4a7c59;--sage-light:#e8f0eb;--warm:#c17f4a;--warm-light:#f5ede2;
+    --sky:#3a6b8a;--sky-light:#e4eef5;--cream:#faf8f4;
+    --text:#2c2c2a;--muted:#5f5e5a;--border:rgba(0,0,0,0.1);--r:12px;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text)}
+  h1,h2,h3,.serif{font-family:'Lora',Georgia,serif}
+
+  .hero{background:linear-gradient(135deg,#1e3d2a 0%,#2d5a3d 45%,#274d68 100%);color:white;padding:3rem 2rem 3.5rem;text-align:center}
+  .hero-eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-bottom:.9rem;font-weight:300}
+  .hero h1{font-size:clamp(2rem,5vw,3rem);color:white;margin-bottom:.6rem;line-height:1.15}
+  .hero-sub{font-size:1.05rem;color:rgba(255,255,255,0.8);max-width:500px;margin:0 auto 1.75rem;line-height:1.65;font-weight:300}
+  .hero-badges{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  .badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:100px;padding:5px 14px;font-size:12px;color:rgba(255,255,255,0.85)}
+
+  .commit-bar{background:white;border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;justify-content:center}
+  .commit-label{font-size:13px;color:var(--muted)}
+  .commit-input{border:1px solid var(--border);border-radius:7px;padding:5px 11px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream)}
+  .commit-btn{background:var(--sage);color:white;border:none;border-radius:7px;padding:6px 16px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500}
+  .commit-btn:hover{background:#3a6347}
+  .commit-msg{font-size:12px;color:var(--sage);font-style:italic;display:none}
+
+  .weeks-nav{display:flex;justify-content: center;overflow-x:auto;background:white;border-bottom:1px solid var(--border);padding:0 1.5rem}
+  .week-tab{padding:.85rem 1.25rem;font-size:13px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap;transition:all .2s;flex-shrink:0}
+  .week-tab:hover{color:var(--text)}
+  .week-tab.active{color:var(--sage);border-bottom-color:var(--sage)}
+
+  .main{max-width:740px;margin:0 auto;padding:2.5rem 1.5rem}
+  .week-header{margin-bottom:2rem}
+  .week-number{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+  .week-title{font-size:1.65rem;color:var(--text);margin-bottom:.45rem}
+  .week-desc{font-size:14px;color:var(--muted);line-height:1.65;max-width:580px}
+
+  .day-card{background:white;border-radius:var(--r);border:1px solid var(--border);margin-bottom:.75rem;overflow:hidden;transition:box-shadow .2s}
+  .day-card:hover{box-shadow:0 3px 16px rgba(0,0,0,0.07)}
+  .day-header{display:flex;align-items:center;gap:.9rem;padding:1.1rem 1.35rem;cursor:pointer;user-select:none}
+  .day-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;background:var(--sage-light);color:var(--sage)}
+  .day-dot.done{background:var(--sage);color:white}
+  .day-info{flex:1;min-width:0}
+  .day-num{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .day-title{font-size:15px;font-weight:500;color:var(--text);margin-top:1px}
+  .day-time{font-size:11px;color:var(--muted);margin-top:2px}
+  .day-chevron{color:var(--muted);font-size:16px;transition:transform .25s;flex-shrink:0}
+  .day-chevron.open{transform:rotate(180deg)}
+
+  .day-body{display:none;padding:0 1.35rem 1.35rem;border-top:1px solid var(--border)}
+  .day-body.open{display:block}
+  .day-body p{font-size:14px;line-height:1.7;color:var(--muted);margin:.9rem 0}
+  .day-body .intro{color:var(--text);margin-top:1.1rem}
+
+  .step{display:flex;gap:.85rem;margin:1.1rem 0;align-items:flex-start}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--sky-light);color:var(--sky);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;margin-top:1px}
+  .step-text{font-size:14px;line-height:1.65;color:var(--text);flex:1}
+
+  .prompt-box{background:var(--cream);border:1px solid var(--border);border-left:3px solid var(--sage);border-radius:7px;padding:.9rem 1.1rem;margin:.9rem 0}
+  .prompt-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--sage);margin-bottom:.4rem;font-weight:500}
+  .prompt-text{font-size:13px;font-style:italic;color:var(--text);line-height:1.65}
+
+  .note-box{background:var(--warm-light);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;border:1px solid rgba(193,127,74,0.2)}
+  .note-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--warm);margin-bottom:.35rem;font-weight:500}
+  .note-text{font-size:13px;line-height:1.6;color:var(--text)}
+
+  .takeaway{background:var(--sage-light);border-radius:7px;padding:.9rem 1.1rem;margin:1.25rem 0 .4rem}
+  .takeaway-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--sage);margin-bottom:.35rem;font-weight:500}
+  .takeaway-text{font-size:13px;line-height:1.6;font-weight:500;color:var(--text)}
+
+  .mark-btn{background:none;border:1px solid var(--sage);color:var(--sage);border-radius:7px;padding:6px 16px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:.4rem}
+  .mark-btn:hover{background:var(--sage);color:white}
+  .mark-btn.done{background:var(--sage);color:white}
+
+  .prog-wrap{background:var(--sage-light);border-radius:100px;height:5px;margin:.65rem 0 0}
+  .prog-fill{background:var(--sage);height:5px;border-radius:100px;transition:width .5s}
+
+  .faq-section{margin-top:3rem;border-top:1px solid var(--border);padding-top:2rem}
+  .faq-title{font-size:1.2rem;margin-bottom:1.25rem}
+  .faq-item{border-bottom:1px solid var(--border)}
+  .faq-q{font-size:14px;padding:.8rem 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text)}
+  .faq-q:hover{color:var(--sage)}
+  .faq-a{display:none;font-size:13px;line-height:1.7;color:var(--muted);padding-bottom:.9rem}
+  .faq-a.open{display:block}
+
+  @media(max-width:600px){.hero{padding:2rem 1rem 2.5rem}.weeks-nav{padding:0 .5rem}.main{padding:1.5rem 1rem}}
+</style>
+
+  </head>
+<body>
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Couch to Claude: 30 days of exercises to get comfortable with AI</h2>
+
+<div class="hero">
+  <p class="hero-eyebrow">30 days · 10 minutes a day</p>
+  <h1>Couch to Claude</h1>
+  <p class="hero-sub">A structured program for people who are sharp, skeptical, and starting from zero on AI.</p>
+  <div class="hero-badges">
+    <span class="badge">No prior AI experience</span>
+    <span class="badge">10 min/day</span>
+    <span class="badge">4 weeks</span>
+  </div>
+</div>
+
+<div class="commit-bar">
+  <span class="commit-label">Pick a date to show someone what you've built:</span>
+  <input type="date" class="commit-input" id="goalDate"/>
+  <button class="commit-btn" onclick="commitGoal()">Commit</button>
+  <span class="commit-msg" id="commitMsg"></span>
+</div>
+
+<div class="weeks-nav">
+  <div class="week-tab active" onclick="showWeek(0,this)">Week 1: Get a Baseline</div>
+  <div class="week-tab" onclick="showWeek(1,this)">Week 2: Real Problems</div>
+  <div class="week-tab" onclick="showWeek(2,this)">Week 3: Work Your Way</div>
+  <div class="week-tab" onclick="showWeek(3,this)">Week 4: Make It Count</div>
+</div>
+
+<div class="main" id="mainContent"></div>
+
+<script>
+const weeks=[
+  {
+    title:"Get a Baseline",
+    desc:"Before you can judge whether AI is genuinely useful, you need a feel for what it actually does — and where it falls flat. This week is calibration. You'll stress-test it, compare outputs, and develop your own sense of when to trust it.",
+    days:[
+      {
+        title:"Get a free account and have your first conversation",
+        time:"10 min",
+        intro:"Go to claude.ai, create an account with your email, and start talking. That's it. The interface is a text box — no manual required.",
+        steps:[
+          "Go to <strong>claude.ai</strong> and sign up. Free account is fine for the whole program.",
+          "When you're in, type something you're actually curious about. Not a test prompt — a real question you'd want answered.",
+          "Read the response. Then push back on something: disagree, ask for more detail, or tell it the answer seems wrong.",
+          "Notice what happens when you push back. Does it capitulate or hold its ground? Does it distinguish between cases where it was wrong versus cases where you're just skeptical?"
+        ],
+        prompt:{label:"Try something like this for your first message",text:"I'm going to start using you for the next 30 days. Before I do, I want to know: what should a skeptical person watch out for when using AI? Where are you likely to mislead me, and how would I know?"},
+        note:"Claude is fairly honest about its failure modes if you ask directly. This is a good baseline conversation to have before anything else.",
+        takeaway:"Your first job isn't to be impressed — it's to get a sense of what you're dealing with."
+      },
+      {
+        title:"See what context actually does",
+        time:"10 min",
+        intro:"The single biggest variable in the quality of an AI response isn't the model — it's what you tell it about your situation. Today you'll see this clearly by running the same question twice.",
+        steps:[
+          "Open two separate browser tabs, both at claude.ai.",
+          "In Tab 1, ask a question about something health-related — keeping active, managing a condition, a question you've had after a recent appointment. Give it nothing but the question.",
+          "In Tab 2, ask the exact same question, but first give it two or three sentences of context: your age, relevant history, what you already know or have tried.",
+          "Read both responses side by side. The difference should be striking.",
+          "Note specifically what the contextual version got right that the generic one didn't."
+        ],
+        prompt:{label:"Example generic question (Tab 1)",text:"What's the best way to manage lower back pain?"},
+        note:"The practical upshot: any time an AI response feels generic or off-target, you probably gave it too little to work with. Adding context is almost always the fix.",
+        takeaway:"Context is the main input. Vague question → generic answer. Specific situation → useful answer."
+      },
+      {
+        title:"Ask it to do research before it advises",
+        time:"10 min",
+        intro:"AI's default is to synthesize from what it already knows and give you an answer. That's often fine. But for anything consequential, there's a better sequence: have it lay out the evidence first, then ask for a recommendation.",
+        steps:[
+          "Think of a real decision you're weighing — a health question, a financial question, something about travel or a purchase.",
+          "In Tab 1: ask for a recommendation directly.",
+          "In Tab 2: ask it to first summarize what the research actually shows, what the disagreements are, and what factors matter most — then ask for its recommendation based on that.",
+          "Compare the two answers. The second should be both better-grounded and easier to evaluate."
+        ],
+        prompt:{label:"Tab 2 structure",text:"Before you tell me what to do, lay out what the evidence shows about [your question]: what's well-established, where there's disagreement, and what factors are most important. Then give me your recommendation based on that."},
+        note:"This sequence — evidence first, recommendation second — applies everywhere: medical decisions, financial choices, travel planning. It also makes it easier to spot when Claude is overconfident.",
+        takeaway:"Research-first prompting produces recommendations you can actually evaluate, not just accept or reject."
+      },
+      {
+        title:"Learn to catch mistakes",
+        time:"10 min",
+        intro:"AI produces wrong answers with the same confident tone as right ones. Today you'll build a simple habit for stress-testing any important output.",
+        steps:[
+          "Ask Claude for a recommendation on something you actually care about — a health strategy, a way to handle a situation, a plan of any kind.",
+          "Then run these four follow-ups in sequence:",
+          "<strong>Follow-up 1:</strong> \"How confident are you in this? What would make you less confident?\"",
+          "<strong>Follow-up 2:</strong> \"Under what circumstances would this recommendation be wrong?\"",
+          "<strong>Follow-up 3:</strong> \"What would a skeptic argue against this?\"",
+          "<strong>Follow-up 4:</strong> \"If I wanted to verify this independently, how would I?\"",
+          "Notice whether the answers to 1–4 change how you read the original recommendation."
+        ],
+        note:"You don't need to run all four every time. But for any consequential decision, at least one of these follow-ups is worth asking. This habit is what separates informed AI users from credulous ones.",
+        takeaway:"Confident tone is not evidence of accuracy. Build the habit of asking AI to argue against itself."
+      },
+      {
+        title:"Give it examples instead of instructions",
+        time:"10 min",
+        intro:"When you want output to match your standards — your voice, your level of detail, your format — the fastest way to communicate that is through examples, not descriptions.",
+        steps:[
+          "Find two or three pieces of writing you think are good: emails you've sent, letters, anything with your mark on it.",
+          "Open a new chat. Paste them in and ask: <em>\"What do these have in common? What are the principles that make them work?\"</em>",
+          "Read the analysis. Correct it if it's off.",
+          "Now ask Claude to write something new — a message, a summary, a letter — applying those principles.",
+          "Compare the output to something you'd normally write. Note what it got right and where it still sounds off."
+        ],
+        note:"This works for any communication: emails to grandchildren, messages to contractors, letters to doctors. Once Claude has your examples, it calibrates to your register much better than it does from generic instructions.",
+        takeaway:"Examples are a better spec than instructions. Show Claude what good looks like; don't just describe it."
+      },
+      {
+        title:"Plan a trip — the right way",
+        time:"10 min",
+        intro:"Travel planning is one of the genuinely strong use cases for AI. But how you structure the conversation determines whether you get useful output or a generic itinerary.",
+        steps:[
+          "Think of a trip you've been considering — real or hypothetical.",
+          "Don't ask for an itinerary yet. Start by telling Claude your constraints and priorities: who's traveling, physical considerations, what matters to you (food, history, ease, pace), what you want to avoid.",
+          "Ask: <em>\"Given all that, what questions should I be thinking about that I probably haven't?\"</em>",
+          "Work through those questions. Then ask for a rough framework — not a minute-by-minute itinerary, but a logic for the trip.",
+          "Note where it adds real value versus where it's just filling space."
+        ],
+        prompt:{label:"Opening to try",text:"I'm planning a trip with my wife to [destination] — roughly [duration] sometime in [season]. We're both in our mid-70s, prefer not to rush, and care more about depth than coverage. Before you give me an itinerary, tell me what factors I should be thinking about that might not be obvious, and ask me anything you'd need to know to give good advice."},
+        note:"The \"what am I not thinking about\" question is one of the most consistently useful things you can ask Claude. It often surfaces things that would have cost you later.",
+        takeaway:"Use AI to structure your thinking before you ask it for answers."
+      },
+      {
+        title:"Week 1 debrief",
+        time:"10 min",
+        intro:"One week in. Time to consolidate what you've actually learned versus what you assumed going in.",
+        steps:[
+          "Open a new chat. Tell Claude you've been using it for a week and describe, briefly, what you've tried.",
+          "Ask: <em>\"Based on how I've been using you so far, what am I probably underusing? What would a sophisticated user do differently?\"</em>",
+          "Ask: <em>\"What are the most common mistakes people make when they're new to this?\"</em>",
+          "Write down — on paper, not in Claude — two things you want to change about how you've been using it."
+        ],
+        note:null,
+        takeaway:"The gap between a naive AI user and a good one is mostly about habits, not intelligence. The habits are learnable fast."
+      }
+    ]
+  },
+  {
+    title:"Real Problems",
+    desc:"Enough calibration. This week you'll bring Claude into the situations that actually matter — health decisions, family communication, financial thinking, and the paperwork that modern life generates relentlessly.",
+    days:[
+      {
+        title:"Prepare for a medical appointment",
+        time:"10 min",
+        intro:"The value of AI in healthcare isn't diagnosis — it's preparation. A well-prepared patient gets more out of a 15-minute appointment than an unprepared one gets out of 30.",
+        steps:[
+          "Think of an upcoming appointment or a health question you've been meaning to address.",
+          "Tell Claude the situation: the condition, what you've already been told, what you know, what concerns you.",
+          "Ask it to help you build a list of questions — including ones you wouldn't think to ask.",
+          "Ask: <em>\"What would a knowledgeable patient want to understand about this before the appointment?\"</em>",
+          "Ask it to explain any terminology you've encountered but haven't fully understood."
+        ],
+        prompt:{label:"Try this structure",text:"I have an appointment with my [specialist] next week about [condition/issue]. Here's what I already know and what I've been told: [summary]. Help me build a question list, including things I probably haven't thought to ask. Also explain [any terms] in plain language."},
+        note:"Always tell Claude to flag where it's uncertain or where you need to verify with your doctor. It will. The goal is to walk in better-prepared, not to substitute a conversation with an MD.",
+        takeaway:"AI doesn't replace your doctor. It prepares you to use that appointment well."
+      },
+      {
+        title:"Decode a document",
+        time:"10 min",
+        intro:"Medicare explanations of benefits, insurance denials, legal notices, HOA bylaws — these are written to be technically correct, not comprehensible. Claude is good at translating them.",
+        steps:[
+          "Find something you've received recently that was unclear: a medical bill, an insurance letter, a financial statement, anything official.",
+          "Open a new chat. Type: <em>\"I received this. Tell me in plain English what it says, what it's asking me to do if anything, and anything I should be skeptical about.\"</em>",
+          "Paste or type the text. If it's a physical document, photograph it and upload it using the paperclip icon.",
+          "Ask any follow-up questions until you feel like you understand what's actually going on.",
+          "Ask: <em>\"Is there anything in here I should push back on or question?\"</em>"
+        ],
+        note:"Claude can read photographs of documents. The quality needs to be decent — good phone camera in decent light works fine.",
+        takeaway:"You no longer have to read confusing official language alone, or hope whoever wrote it meant what you think they meant."
+      },
+      {
+        title:"Think through a financial decision",
+        time:"10 min",
+        intro:"AI isn't a financial advisor and shouldn't be treated as one. But it's genuinely useful for structuring your thinking about a decision before you talk to someone who is.",
+        steps:[
+          "Think of a financial question you've had — not necessarily a big one. Could be about Medicare choices, a large purchase, estate planning logistics, Social Security timing.",
+          "Ask Claude to lay out the factors that matter, the tradeoffs, and what questions you'd need to answer to make a good decision.",
+          "Ask: <em>\"What are people usually wrong about when thinking through this?\"</em>",
+          "Ask: <em>\"What should I bring to a financial advisor or accountant that would make that conversation more useful?\"</em>",
+          "Note where Claude's analysis is solid versus where it hedges and you'd need a real professional."
+        ],
+        note:"Claude will tell you it's not a financial advisor. Take that seriously — but also notice that the structural thinking it provides before that conversation can save you real money in billable hours.",
+        takeaway:"AI is a good thinking partner for decisions, even when the final call belongs to an expert."
+      },
+      {
+        title:"Write something to a grandchild that doesn't read like an email from a grandparent",
+        time:"10 min",
+        intro:"The gap between generations isn't about affection — it's about register. Today you'll use Claude to help you close that gap without losing your own voice.",
+        steps:[
+          "Think about a specific grandchild and what's happening in their life right now.",
+          "Open a new chat. Describe who they are, how you normally communicate, and what you want to say.",
+          "Ask Claude to draft a message. Read it. Mark anything that doesn't sound like you.",
+          "Tell Claude what's off: <em>\"That's too formal\"</em> or <em>\"I'd never phrase it that way\"</em> — and ask it to revise.",
+          "Iterate until it sounds like you talking to them, not like a grandparent performing warmth."
+        ],
+        prompt:{label:"Try this",text:"I want to send a message to my granddaughter [name], who's [age] and [what she's doing]. Our relationship is [describe]. I want to [what you want to accomplish — check in, acknowledge something, ask about something specific]. My natural tone is [describe yourself honestly — direct, dry, warm, etc.]. Draft something I could actually send."},
+        note:"The goal is a message that sounds like you wrote it — because in every meaningful sense, you did. Claude is handling the drafting, not the relationship.",
+        takeaway:"AI can help you bridge the communication gap without sounding like you're trying to."
+      },
+      {
+        title:"Understand something your grandchild cares about",
+        time:"10 min",
+        intro:"You don't have to pretend to love your grandchild's interests. But being able to ask a real question about them — one that shows you engaged, not just asked — goes a long way.",
+        steps:[
+          "Pick one grandchild and one thing they care about that you don't really understand: a field of study, a sport, a hobby, something in their culture.",
+          "Ask Claude to explain it — not at a children's level, but accurately. You want to actually understand it.",
+          "Ask follow-up questions until you feel like you could hold a five-minute conversation.",
+          "Ask: <em>\"What's a question I could ask them that would show I understand something about this — not just that I looked it up?\"</em>",
+          "Use it the next time you talk to them."
+        ],
+        note:"The question you end with matters more than the knowledge you accumulate. One good question signals genuine engagement better than five minutes of facts.",
+        takeaway:"Understanding what someone cares about is more useful than agreeing with them about it."
+      },
+      {
+        title:"Use AI to handle something annoying",
+        time:"10 min",
+        intro:"One of the best uses of AI is for the low-grade tasks that take up surprisingly large amounts of time: drafting complaint letters, researching a purchase, summarizing a long document, organizing information you need to track.",
+        steps:[
+          "Pick something mildly annoying that's been on your to-do list. Could be drafting a letter to an insurance company, comparing two products, or writing a summary of something you need to remember.",
+          "Bring it to Claude and see how far you can get in 10 minutes.",
+          "When you're done, note: how long would this have taken without AI?",
+          "Ask yourself: are there five other things like this that you could handle the same way?"
+        ],
+        note:null,
+        takeaway:"AI's value for everyday friction is often higher than its value for big, complex problems. Don't overlook the obvious use cases."
+      },
+      {
+        title:"Week 2 debrief",
+        time:"10 min",
+        intro:"You've now used Claude on real things that matter to you. Time to assess honestly.",
+        steps:[
+          "Open a new chat. Tell Claude the types of things you've tried this week.",
+          "Ask: <em>\"Where do you think I'm getting the most value? Where am I probably not using you as well as I could?\"</em>",
+          "Ask: <em>\"What's one thing I haven't tried that someone in my situation would likely find useful?\"</em>",
+          "Write down your honest verdict on AI so far: where it's earned your trust, where it hasn't, and what you still don't know."
+        ],
+        note:null,
+        takeaway:"An honest assessment at week two is worth more than enthusiasm. You're building judgment, not just skills."
+      }
+    ]
+  },
+  {
+    title:"Work Your Way",
+    desc:"This week you'll stop adapting yourself to Claude and start adapting Claude to you — your voice, your interests, your standards. By the end of the week, you'll have a setup that works the way you work.",
+    days:[
+      {
+        title:"Build a personal context document",
+        time:"10 min",
+        intro:"Claude doesn't remember you between conversations. Every new chat starts blank. The fix is a personal context document — a few paragraphs you paste at the start of any conversation where it matters. Today you'll build it.",
+        steps:[
+          "Open a new chat. Start writing a description of yourself for Claude: relevant background, health context, family situation, how you think, what you care about, your preferences for how it should communicate with you.",
+          "Paste it in and ask: <em>\"Based on this, what's missing that would help you give me better answers?\"</em>",
+          "Revise based on what it suggests.",
+          "Save the final version somewhere you can find it easily — notes app, email draft, anywhere."
+        ],
+        prompt:{label:"Starting point",text:"I'm [age], retired, based in [location]. Background: [brief professional/educational history]. I'm in good health except for [any relevant conditions]. Family: [relevant context]. I tend to think [analytically/intuitively/etc.], and I value [directness/nuance/etc.]. I don't need reassurance or hedging — I'd rather have a direct answer I can evaluate than a careful one I can't. I plan to use you for [what you've identified so far]."},
+        note:"The instruction about directness is worth including for almost everyone. Claude's default tone is slightly more cautious and reassuring than most capable adults want. You can change this.",
+        takeaway:"Your context document converts Claude from a general assistant to one that knows who it's talking to."
+      },
+      {
+        title:"Explore something you've always been curious about",
+        time:"10 min",
+        intro:"This one has no practical output. It's just about what happens when you have a knowledgeable interlocutor available for any subject you've been curious about.",
+        steps:[
+          "Pick a topic you've always wanted to understand better — a period of history, a scientific field, a philosophical question, a place you've thought about but never visited.",
+          "Start the conversation and ask Claude to engage with you as an equal: you want real depth, not an overview.",
+          "Push back, ask the hard questions, go wherever the conversation takes you.",
+          "At the end, ask: <em>\"What's the most interesting open question in this area — something where smart people genuinely disagree?\"</em>"
+        ],
+        note:"This is what AI is like for people who've used it long enough to stop being impressed and start being interested. The quality of conversation at depth is one of the things it does unusually well.",
+        takeaway:"You now have access to an informed conversational partner on almost any subject you're curious about."
+      },
+      {
+        title:"Write something worth keeping",
+        time:"10 min",
+        intro:"Today you'll use Claude to produce a piece of writing that will outlast the conversation: something a grandchild will read years from now, a family history, a letter for a future occasion. Pick one.",
+        steps:[
+          "Choose: a story from your life you want on record, a letter to a grandchild to open at some future milestone, a document about your family's history or your own.",
+          "Tell Claude the context and what you want to accomplish. Give it the raw material — the facts, the memories, the things you want included.",
+          "Ask it to draft something. Read it. Edit it line by line — not with Claude, but on your own, in your own voice.",
+          "Iterate with Claude on the parts that aren't working.",
+          "When it's done, save it somewhere real."
+        ],
+        note:"The best version of this exercise produces something that feels entirely yours — because the content, the judgment, and the editing were. Claude handled the structural work of drafting.",
+        takeaway:"AI can help you produce something durable. The decisions about what to say are still yours."
+      },
+      {
+        title:"Set up a recurring use case",
+        time:"10 min",
+        intro:"The people who get the most out of AI use it for a few recurring things, not a different experiment each time. Today you'll identify one and build a template for it.",
+        steps:[
+          "Think about something you do regularly where Claude could help: monthly check-ins with family, reviewing financial statements, keeping up with a topic, drafting a certain type of correspondence.",
+          "Pick one. Build a template prompt for it — something you can pull up, fill in the current details, and use reliably.",
+          "Test it on a real instance of that situation.",
+          "Save the template with your context document."
+        ],
+        prompt:{label:"Template structure",text:"[Paste your personal context document]\n\nToday's task: [describe what you're doing this time]\n\nContext: [the specific details for this instance]\n\nWhat I need: [what output you want]"},
+        note:"Templates feel mundane until you've used one ten times. At that point, they're one of the highest-value things you've built.",
+        takeaway:"Recurring templates are the difference between using AI occasionally and actually having it as a tool."
+      },
+      {
+        title:"Push back on Claude",
+        time:"10 min",
+        intro:"Today's exercise is about knowing when not to trust the output — and what to do about it.",
+        steps:[
+          "Ask Claude something where you have real knowledge: something in your professional background, a topic you've studied, something from your own experience.",
+          "When it answers, find something that's wrong, oversimplified, or missing important nuance.",
+          "Tell it so, specifically. See how it responds.",
+          "Ask: <em>\"What would a genuine expert in this area say you got wrong or missed?\"</em>",
+          "Note: does it update appropriately, or does it capitulate to your pushback regardless of whether you're right?"
+        ],
+        note:"Claude will sometimes back down too easily when challenged, even when it was originally correct. Watch for this — it's a known weakness. An AI that always agrees with you is less useful than one that holds its ground when warranted.",
+        takeaway:"A good AI tool holds its ground when it's right. Learning to distinguish genuine updates from sycophantic capitulation is part of using it well."
+      },
+      {
+        title:"Plan something ambitious",
+        time:"10 min",
+        intro:"By now you have a sense of what Claude is good at. Today you'll use that knowledge to plan something at a larger scale — a longer trip, a family project, a new activity you want to take up.",
+        steps:[
+          "Pick something you've been thinking about but haven't organized: a significant trip, hosting a family event, getting seriously into a new hobby or sport, a creative project.",
+          "Paste your context document first.",
+          "Tell Claude what you're thinking and ask it to help you structure it: what decisions need to be made, in what order, and what you'd need to know.",
+          "Push it to identify what you'd probably regret not thinking about ahead of time.",
+          "Come out of the conversation with a concrete first step."
+        ],
+        note:null,
+        takeaway:"AI is most useful when you bring it a real problem with real stakes. It tends to rise to the occasion."
+      },
+      {
+        title:"Week 3 debrief",
+        time:"10 min",
+        intro:"Three weeks in. You've built habits, templates, and a sense of where Claude earns its keep. Let's make that explicit.",
+        steps:[
+          "Write down — before opening Claude — three places where AI has genuinely changed how you do something.",
+          "Write down one place where it disappointed you or didn't deliver what you expected.",
+          "Open a new chat. Share both lists. Ask Claude: <em>\"What does this suggest about how I'm using you and what I should do differently?\"</em>",
+          "Update your context document if your sense of how to use Claude has evolved."
+        ],
+        note:null,
+        takeaway:"The most valuable thing you can build in 30 days isn't a skill — it's calibrated judgment about when AI is worth reaching for."
+      }
+    ]
+  },
+  {
+    title:"Make It Count",
+    desc:"Your final week. You'll consolidate what you've built, produce something worth sharing, and figure out what a sustainable practice looks like beyond 30 days.",
+    days:[
+      {
+        title:"Build something for your family",
+        time:"10 min",
+        intro:"Today you'll produce something your family will actually use or keep: a guide, a document, a collection of writing, something with practical value beyond the exercise.",
+        steps:[
+          "Choose one: a family health history document, a guide to something you know well (a recipe collection with the actual stories, a guide to a place you know), a letter or series of letters, a document capturing something about your life they don't know.",
+          "Tell Claude what you're making and give it the raw material.",
+          "Draft, edit, iterate. Push for quality — not for length.",
+          "Save and share it."
+        ],
+        note:"The best version of this isn't the most comprehensive — it's the one that actually gets shared and read.",
+        takeaway:"Something made thoughtfully in 30 minutes can be worth more than something made carelessly in an afternoon."
+      },
+      {
+        title:"Investigate something you're skeptical about",
+        time:"10 min",
+        intro:"AI makes a lot of things easier. It also makes certain failure modes — confirmation bias, overconfident conclusions, unchecked assumptions — more likely. Today you'll use it to stress-test something you currently believe.",
+        steps:[
+          "Pick a belief or conclusion you hold — about health, finances, politics, anything. Preferably something you're fairly confident about.",
+          "Ask Claude to make the strongest possible case against your position.",
+          "Ask: <em>\"What evidence would change your mind on this, and mine?\"</em>",
+          "Ask: <em>\"What do people who've studied this most carefully actually conclude?\"</em>",
+          "Note whether your view is stronger or more complicated after the exercise."
+        ],
+        note:"Steel-manning your own positions is one of the most useful things AI can do. It's much easier to get it to argue against you than to find a human willing to do it seriously.",
+        takeaway:"The best use of AI isn't to confirm your thinking — it's to sharpen it."
+      },
+      {
+        title:"Create something you'll use for the next year",
+        time:"10 min",
+        intro:"Today you'll build something practical — a reference document, a recurring process, a template collection — that you'll actually go back to.",
+        steps:[
+          "Think about what's been most useful from the last three weeks.",
+          "Build a structured document that captures your templates, your context document, and any prompts you've found reliable.",
+          "Ask Claude to help you organize it in a way that's easy to use on a regular basis.",
+          "Test it — could you pick this up in six months and get back to full speed in five minutes?"
+        ],
+        note:null,
+        takeaway:"The infrastructure you build now is what turns 30 days of learning into a durable capability."
+      },
+      {
+        title:"Introduce someone else to this",
+        time:"10 min",
+        intro:"The best test of whether you understand something is whether you can explain it to someone else. Today you'll do that — for real, not hypothetically.",
+        steps:[
+          "Pick someone in your life who would benefit from this: a friend, a sibling, a spouse who hasn't gotten started.",
+          "Ask Claude: <em>\"I want to introduce someone to AI who is [describe them]. What's the most honest, non-hyped way to explain what it's actually good for and where it falls short?\"</em>",
+          "Adapt the answer to what you actually know from experience.",
+          "Have the conversation. Walk them through one exercise.",
+          "Share the program with them if they want a structured path."
+        ],
+        note:"You now know things about this that most people don't — including what the failure modes look like from the inside. That's worth passing on.",
+        takeaway:"Teaching this is the clearest signal that you've actually learned it."
+      },
+      {
+        title:"Use AI for something you've never considered",
+        time:"10 min",
+        intro:"You've built patterns over four weeks. Today you'll deliberately break them and try something outside your established use cases.",
+        steps:[
+          "Ask Claude: <em>\"I'm [paste your context document]. What are five things people in my situation use AI for that I probably haven't tried yet?\"</em>",
+          "Pick the one that surprises you most.",
+          "Try it.",
+          "Note whether it works or not — and why."
+        ],
+        note:null,
+        takeaway:"Your established use cases are a floor, not a ceiling."
+      },
+      {
+        title:"Write your own assessment of AI",
+        time:"10 min",
+        intro:"In 30 days you've moved from beginner to someone with real working experience. Your assessment of AI now is worth something. Write it.",
+        steps:[
+          "Open a document — not Claude — and write a few paragraphs: what AI is actually good for, where it disappoints, what surprised you, what you'd tell someone starting from scratch.",
+          "Then open Claude and share what you wrote. Ask: <em>\"What's wrong or incomplete about this assessment?\"</em>",
+          "Revise based on the argument, not on agreement.",
+          "Keep the document. Your views on this will change as the technology changes."
+        ],
+        note:"Your first-person assessment, based on real use over a month, is more valuable to someone starting out than anything written by someone who hasn't tried it.",
+        takeaway:"You've formed a view based on evidence. That's the whole point."
+      },
+      {
+        title:"Day 30: the demo",
+        time:"10 min",
+        intro:"This is the day you committed to at the start. Show something to someone.",
+        steps:[
+          "Pull out the thing you committed to sharing: whatever you built, wrote, or organized over the last 30 days.",
+          "Share it — in person, by email, by text. Or sit with someone and show them how you use it.",
+          "Then mark this day complete.",
+          "Finally: decide what your practice looks like from here. Not 30 days of structure, but a sustainable habit. Even two or three uses per week will compound significantly over a year."
+        ],
+        note:"The commitment you set on Day 0 was the most important part of this program. Keeping it is.",
+        takeaway:"Thirty days ago, this was unfamiliar. It isn't anymore."
+      }
+    ]
+  }
+];
+
+const faqs=[
+  {q:"Do I need to pay for Claude?",a:"The free tier is enough for this entire program. Claude Pro ($20/month) gives you more messages and access to better models — worth it if you find yourself hitting limits or want to continue using it seriously after the program."},
+  {q:"What's the actual risk of using AI for health or financial decisions?",a:"The main risk isn't that Claude will give you dangerous advice — it's that it will give you plausible-sounding advice that's subtly wrong, and you won't know to push back. The mitigation is the same as it is with any information source: verify anything consequential with a professional, and use the stress-testing techniques from Week 1."},
+  {q:"Claude changes its mind when I push back — is that a problem?",a:"Sometimes. Claude has a known tendency to capitulate to pushback even when it was originally correct. The fix is to ask it explicitly: 'Are you updating because I gave you new information, or just because I pushed back?' It will usually be honest about this."},
+  {q:"Is my information private?",a:"Anthropic uses conversations to improve their models unless you opt out (which you can do in settings). Avoid sharing passwords, financial account details, or Social Security numbers. For health information, general context ('I have high blood pressure') is fine; identifying details aren't necessary."},
+  {q:"ChatGPT vs. Claude — what's the difference?",a:"Both are capable. Claude is generally considered more careful and better at following nuanced instructions; ChatGPT has a larger ecosystem and some integrations Claude doesn't. The techniques in this program work on either. Claude is what this program is written for."},
+  {q:"What do I do when it gives me something wrong?",a:"Tell it specifically what's wrong, not just that you disagree. 'That's incorrect because...' produces a better response than 'That doesn't seem right.' For anything high-stakes, use the verification follow-ups from Day 4."},
+  {q:"What comes after 30 days?",a:"The main thing is to keep using it. The skills compound only if you practice. A few uses a week — for whatever naturally comes up — will solidify what you've built. The context document and templates you created are your infrastructure; keep them updated as your use evolves."}
+];
+
+let completed=JSON.parse(localStorage.getItem('ctc2_done')||'{}');
+
+function commitGoal(){
+  const d=document.getElementById('goalDate').value;
+  if(!d)return;
+  const dt=new Date(d+'T12:00:00');
+  const msg=document.getElementById('commitMsg');
+  msg.textContent='Committed for '+dt.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.';
+  msg.style.display='block';
+  localStorage.setItem('ctc2_goal',d);
+}
+
+function showWeek(idx,tab){
+  document.querySelectorAll('.week-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  renderWeek(idx);
+}
+
+function toggleDay(id){
+  const body=document.getElementById('b-'+id);
+  const chev=document.getElementById('c-'+id);
+  const isOpen=body.classList.contains('open');
+  document.querySelectorAll('.day-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.day-chevron').forEach(c=>c.classList.remove('open'));
+  if(!isOpen){body.classList.add('open');chev.classList.add('open');}
+}
+
+function markDone(wi,di,btn){
+  const k=wi+'-'+di;
+  if(completed[k]){
+    delete completed[k];
+    btn.textContent='✓ Mark complete';btn.classList.remove('done');
+    const dot=document.getElementById('d-'+k);dot.classList.remove('done');dot.textContent=di+1;
+  }else{
+    completed[k]=true;
+    btn.textContent='✓ Completed!';btn.classList.add('done');
+    const dot=document.getElementById('d-'+k);dot.classList.add('done');dot.textContent='✓';
+  }
+  localStorage.setItem('ctc2_done',JSON.stringify(completed));
+  updateProg(wi);
+}
+
+function updateProg(wi){
+  const total=weeks[wi].days.length;
+  const done=weeks[wi].days.filter((_,i)=>completed[wi+'-'+i]).length;
+  const bar=document.getElementById('prog-'+wi);
+  if(bar)bar.style.width=Math.round(done/total*100)+'%';
+}
+
+function renderWeek(wi){
+  const week=weeks[wi];
+  const total=week.days.length;
+  const done=week.days.filter((_,i)=>completed[wi+'-'+i]).length;
+  let h=`<div class="week-header">
+    <p class="week-number">Week ${wi+1} of 4</p>
+    <h2 class="week-title">${week.title}</h2>
+    <p class="week-desc">${week.desc}</p>
+    <div class="prog-wrap"><div class="prog-fill" id="prog-${wi}" style="width:${Math.round(done/total*100)}%"></div></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:.35rem">${done} of ${total} days complete</p>
+  </div>`;
+
+  week.days.forEach((day,i)=>{
+    const gd=wi*7+i+1;
+    const k=wi+'-'+i;
+    const isDone=completed[k];
+    let stepsH='';
+    day.steps.forEach((s,si)=>{
+      stepsH+=`<div class="step"><div class="step-num">${si+1}</div><div class="step-text">${s}</div></div>`;
+    });
+    const promptH=day.prompt?`<div class="prompt-box"><p class="prompt-label">${day.prompt.label}</p><p class="prompt-text">${day.prompt.text}</p></div>`:'';
+    const noteH=day.note?`<div class="note-box"><p class="note-label">Note</p><p class="note-text">${day.note}</p></div>`:'';
+    h+=`<div class="day-card">
+      <div class="day-header" onclick="toggleDay('${k}')">
+        <div class="day-dot ${isDone?'done':''}" id="d-${k}">${isDone?'✓':gd}</div>
+        <div class="day-info">
+          <p class="day-num">Day ${gd}</p>
+          <p class="day-title">${day.title}</p>
+          <p class="day-time">${day.time}</p>
+        </div>
+        <span class="day-chevron" id="c-${k}">⌄</span>
+      </div>
+      <div class="day-body" id="b-${k}">
+        <p class="intro">${day.intro}</p>
+        ${stepsH}${promptH}${noteH}
+        <div class="takeaway"><p class="takeaway-label">Takeaway</p><p class="takeaway-text">${day.takeaway}</p></div>
+        <button class="mark-btn ${isDone?'done':''}" onclick="markDone(${wi},${i},this)">${isDone?'✓ Completed!':'✓ Mark complete'}</button>
+      </div>
+    </div>`;
+  });
+
+  h+=`<div class="faq-section"><h3 class="faq-title serif">Questions</h3>${faqs.map((f,fi)=>`
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(${fi})"><span>${f.q}</span><span>+</span></div>
+      <div class="faq-a" id="faq-${fi}">${f.a}</div>
+    </div>`).join('')}</div>`;
+
+  document.getElementById('mainContent').innerHTML=h;
+}
+
+function toggleFaq(fi){document.getElementById('faq-'+fi).classList.toggle('open');}
+
+const sd=localStorage.getItem('ctc2_goal');
+if(sd){
+  document.getElementById('goalDate').value=sd;
+  const dt=new Date(sd+'T12:00:00');
+  const msg=document.getElementById('commitMsg');
+  msg.textContent='Committed for '+dt.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'.';
+  msg.style.display='block';
+}
+renderWeek(0);
+</script>
+</body>
+</html>
